@@ -1,0 +1,437 @@
+use zenclass
+switched to db zenclass
+db.createCollection("users")
+{ ok: 1 }
+db.createCollection("codekata")
+{ ok: 1 }
+db.createCollection("attendance")
+{ ok: 1 }
+db.createCollection("topics")
+{ ok: 1 }
+db.createCollection("tasks")
+{ ok: 1 }
+db.createCollection("company_drives")
+{ ok: 1 }
+db.createCollection("mentors")
+{ ok: 1 }
+
+USERS
+
+db.users.insertMany([
+  { user_id: 1, name: "Bharath", email: "bharath@example.com", batch: "B43WD", mentor_id: 101 },
+  { user_id: 2, name: "Arun", email: "arun@example.com", batch: "B43WD", mentor_id: 101 },
+  { user_id: 3, name: "Divya", email: "divya@example.com", batch: "B43WD", mentor_id: 102 }
+])
+
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('693ac0d8828ded596c16f918'),
+    '1': ObjectId('693ac0d8828ded596c16f919'),
+    '2': ObjectId('693ac0d8828ded596c16f91a')
+  }
+}
+
+CODEKATA
+
+db.codekata.insertMany([
+  { user_id: 1, total_problems_solved: 180 },
+  { user_id: 2, total_problems_solved: 95 },
+  { user_id: 3, total_problems_solved: 120 }
+])
+
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('693ac136828ded596c16f91b'),
+    '1': ObjectId('693ac136828ded596c16f91c'),
+    '2': ObjectId('693ac136828ded596c16f91d')
+  }
+}
+
+ATTENDANCE
+
+db.attendance.insertMany([
+  { user_id: 1, date: ISODate("2020-10-16"), status: "absent" },
+  { user_id: 2, date: ISODate("2020-10-20"), status: "present" },
+  { user_id: 3, date: ISODate("2020-10-25"), status: "absent" }
+])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('693ac15a828ded596c16f91e'),
+    '1': ObjectId('693ac15a828ded596c16f91f'),
+    '2': ObjectId('693ac15a828ded596c16f920')
+  }
+}
+
+TOPICS
+
+db.topics.insertMany([
+  { topic_id: 1, topic: "HTML", date: ISODate("2020-10-05") },
+  { topic_id: 2, topic: "CSS", date: ISODate("2020-10-10") },
+  { topic_id: 3, topic: "JavaScript", date: ISODate("2020-10-20") }
+])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('693ac165828ded596c16f921'),
+    '1': ObjectId('693ac165828ded596c16f922'),
+    '2': ObjectId('693ac165828ded596c16f923')
+  }
+}
+
+TASKS
+
+db.tasks.insertMany([
+  { task_id: 1, topic_id: 1, task_name: "HTML Task", due_date: ISODate("2020-10-06"), submitted: true, user_id: 1 },
+  { task_id: 2, topic_id: 2, task_name: "CSS Task", due_date: ISODate("2020-10-12"), submitted: false, user_id: 2 },
+  { task_id: 3, topic_id: 3, task_name: "JS Task", due_date: ISODate("2020-10-22"), submitted: true, user_id: 3 }
+])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('693ac16f828ded596c16f924'),
+    '1': ObjectId('693ac16f828ded596c16f925'),
+    '2': ObjectId('693ac16f828ded596c16f926')
+  }
+}
+
+COMPANY DRIVES
+
+{
+  "_id": ObjectId(),
+  "drive_id": 1,
+  "company": "Google",
+  "date": ISODate("2020-10-20"),
+  "students": [1, 2, 3]
+}
+db.company_drives.insertMany([
+  { drive_id: 1, company: "Google", date: ISODate("2020-10-20"), students: [1, 2] },
+  { drive_id: 2, company: "Amazon", date: ISODate("2020-10-28"), students: [2, 3] }
+])
+
+MENTORS
+
+{
+  "_id": ObjectId(),
+  "mentor_id": 101,
+  "mentor_name": "Sathish",
+  "mentees": [1, 2, 3, ...]   // array of user_ids
+}
+db.mentors.insertMany([
+  { mentor_id: 101, mentor_name: "Sathish", mentees: [1, 2] },
+  { mentor_id: 102, mentor_name: "Kiran", mentees: [3] }
+])
+
+QUERIES
+
+1A. Find all the topics and tasks which were taught in October 2020
+
+db.topics.find({
+  date: {
+    $gte: ISODate("2020-10-01"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+OUTPUT
+{
+  _id: ObjectId('693ac165828ded596c16f921'),
+  topic_id: 1,
+  topic: 'HTML',
+  date: 2020-10-05T00:00:00.000Z
+}
+{
+  _id: ObjectId('693ac165828ded596c16f922'),
+  topic_id: 2,
+  topic: 'CSS',
+  date: 2020-10-10T00:00:00.000Z
+}
+{
+  _id: ObjectId('693ac165828ded596c16f923'),
+  topic_id: 3,
+  topic: 'JavaScript',
+  date: 2020-10-20T00:00:00.000Z
+}
+
+B.db.tasks.find({
+  due_date: {
+    $gte: ISODate("2020-10-01"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+OUTPUT
+{
+  _id: ObjectId('693ac16f828ded596c16f924'),
+  task_id: 1,
+  topic_id: 1,
+  task_name: 'HTML Task',
+  due_date: 2020-10-06T00:00:00.000Z,
+  submitted: true,
+  user_id: 1
+}
+{
+  _id: ObjectId('693ac16f828ded596c16f925'),
+  task_id: 2,
+  topic_id: 2,
+  task_name: 'CSS Task',
+  due_date: 2020-10-12T00:00:00.000Z,
+  submitted: false,
+  user_id: 2
+}
+{
+  _id: ObjectId('693ac16f828ded596c16f926'),
+  task_id: 3,
+  topic_id: 3,
+  task_name: 'JS Task',
+  due_date: 2020-10-22T00:00:00.000Z,
+  submitted: true,
+  user_id: 3
+}
+{
+  _id: ObjectId('693ac7c6828ded596c16f930'),
+  task_id: 4,
+  topic_id: 1,
+  task_name: 'Sample Task',
+  due_date: 2020-10-22T00:00:00.000Z,
+  submitted: false,
+  user_id: 4
+}
+
+2.Find all the company drives conducted between 15-Oct-2020 and 31-Oct-2020
+
+db.company_drives.find({
+  date: {
+    $gte: ISODate("2020-10-15"),
+    $lte: ISODate("2020-10-31")
+  }
+})
+
+OUTPUT
+
+{
+  _id: ObjectId('693ac17c828ded596c16f927'),
+  drive_id: 1,
+  company: 'Google',
+  date: 2020-10-20T00:00:00.000Z,
+  students: [
+    1,
+    2
+  ]
+}
+{
+  _id: ObjectId('693ac17c828ded596c16f928'),
+  drive_id: 2,
+  company: 'Amazon',
+  date: 2020-10-28T00:00:00.000Z,
+  students: [
+    2,
+    3
+  ]
+}
+
+3.Find all the company drives and students who appeared for the placement
+
+db.company_drives.aggregate([
+  {
+    $lookup: {
+      from: "users",
+      localField: "students",
+      foreignField: "user_id",
+      as: "student_details"
+    }
+  }
+])
+
+OUTPUT
+
+{
+  _id: ObjectId('693ac17c828ded596c16f927'),
+  drive_id: 1,
+  company: 'Google',
+  date: 2020-10-20T00:00:00.000Z,
+  students: [
+    1,
+    2
+  ],
+  student_details: [
+    {
+      _id: ObjectId('693ac0d8828ded596c16f918'),
+      user_id: 1,
+      name: 'Bharath',
+      email: 'bharath@example.com',
+      batch: 'B43WD',
+      mentor_id: 101
+    },
+    {
+      _id: ObjectId('693ac0d8828ded596c16f919'),
+      user_id: 2,
+      name: 'Arun',
+      email: 'arun@example.com',
+      batch: 'B43WD',
+      mentor_id: 101
+    }
+  ]
+},
+{
+  _id: ObjectId('693ac17c828ded596c16f928'),
+  drive_id: 2,
+  company: 'Amazon',
+  date: 2020-10-28T00:00:00.000Z,
+  students: [
+    2,
+    3
+  ],
+  student_details: [
+    {
+      _id: ObjectId('693ac0d8828ded596c16f919'),
+      user_id: 2,
+      name: 'Arun',
+      email: 'arun@example.com',
+      batch: 'B43WD',
+      mentor_id: 101
+    },
+    {
+      _id: ObjectId('693ac0d8828ded596c16f91a'),
+      user_id: 3,
+      name: 'Divya',
+      email: 'divya@example.com',
+      batch: 'B43WD',
+      mentor_id: 102
+    }
+  ]
+}
+
+4.Find the number of problems solved by each user in Codekata
+
+db.codekata.aggregate([
+  {
+    $lookup: {
+      from: "users",
+      localField: "user_id",
+      foreignField: "user_id",
+      as: "user"
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      user_id: 1,
+      total_problems_solved: 1,
+      user_name: { $arrayElemAt: ["$user.name", 0] }
+    }
+  }
+])
+
+OUTPUT
+
+{
+  total_problems_solved: 180,
+  user: 'Bharath'
+}
+{
+  total_problems_solved: 95,
+  user: 'Arun'
+}
+{
+  total_problems_solved: 120,
+  user: 'Divya'
+}
+
+5.Find all mentors who have more than 15 mentees
+
+db.mentors.insertOne({
+  mentor_id: 103,
+  mentor_name: "Test Mentor",
+  mentees: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+})
+
+db.mentors.find({
+  $expr: { $gt: [ { $size: "$mentees" }, 15 ] }
+})
+
+OUTPUT
+
+{
+  _id: ObjectId('693ac702828ded596c16f92e'),
+  mentor_id: 103,
+  mentor_name: 'Test Mentor',
+  mentees: [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ]
+}
+
+6.Users who were absent AND task not submitted (15–31 Oct)
+
+db.attendance.insertOne({
+  user_id: 4,
+  date: ISODate("2020-10-20"),
+  status: "absent"
+})
+db.tasks.insertOne({
+  task_id: 4,
+  topic_id: 1,
+  task_name: "Sample Task",
+  due_date: ISODate("2020-10-22"),
+  submitted: false,
+  user_id: 4
+})
+
+db.attendance.aggregate([
+  {
+    $match: {
+      date: { $gte: ISODate("2020-10-15"), $lte: ISODate("2020-10-31") },
+      status: "absent"
+    }
+  },
+  {
+    $lookup: {
+      from: "tasks",
+      localField: "user_id",
+      foreignField: "user_id",
+      as: "tasks"
+    }
+  },
+  { $unwind: "$tasks" },
+  {
+    $match: {
+      "tasks.submitted": false
+    }
+  }
+])
+
+OUTPUT
+{
+  _id: ObjectId('693ac7b8828ded596c16f92f'),
+  user_id: 4,
+  date: 2020-10-20T00:00:00.000Z,
+  status: 'absent',
+  tasks: {
+    _id: ObjectId('693ac7c6828ded596c16f930'),
+    task_id: 4,
+    topic_id: 1,
+    task_name: 'Sample Task',
+    due_date: 2020-10-22T00:00:00.000Z,
+    submitted: false,
+    user_id: 4
+  }
+}
+
+
